@@ -1,0 +1,85 @@
+// Курсова робота «Бібліотека» — даталогічна модель (3НФ)
+// Вставити на https://dbdiagram.io → експорт PNG → screenshots/er_diagram.png
+
+Project library {
+  database_type: 'PostgreSQL'
+  Note: 'Інформаційна система бібліотеки: облік книг, читачів, видач і штрафів'
+}
+
+Table genres {
+  genre_id    serial       [pk]
+  name        varchar(50)  [not null, unique, note: 'Назва жанру']
+  description text
+}
+
+Table authors {
+  author_id   serial       [pk]
+  last_name   varchar(50)  [not null]
+  first_name  varchar(50)  [not null]
+  middle_name varchar(50)
+  birth_year  smallint     [note: 'CHECK birth_year > 0']
+  country     varchar(60)
+}
+
+Table books {
+  book_id          serial       [pk]
+  title            varchar(200) [not null]
+  isbn             varchar(17)  [unique, note: 'ISBN-13 з дефісами']
+  genre_id         int          [not null, ref: > genres.genre_id]
+  publisher        varchar(100)
+  publish_year     smallint     [note: 'CHECK 1450..2100']
+  pages            smallint     [note: 'CHECK pages > 0']
+  total_copies     int          [not null, default: 1, note: 'CHECK total_copies >= 0']
+  available_copies int          [not null, default: 1, note: 'CHECK 0 <= available_copies <= total_copies']
+}
+
+Table book_authors {
+  book_id   int [not null, ref: > books.book_id]
+  author_id int [not null, ref: > authors.author_id]
+
+  indexes {
+    (book_id, author_id) [pk]
+  }
+  Note: 'Асоціативна таблиця M:N «книга — автор»'
+}
+
+Table readers {
+  reader_id     serial       [pk]
+  card_number   varchar(10)  [not null, unique, note: 'Номер читацького квитка, напр. R-000123']
+  last_name     varchar(50)  [not null]
+  first_name    varchar(50)  [not null]
+  middle_name   varchar(50)
+  birth_date    date
+  phone         varchar(20)
+  email         varchar(100) [unique]
+  address       varchar(200)
+  registered_at date         [not null, default: `current_date`]
+  is_blocked    boolean      [not null, default: false]
+}
+
+Table librarians {
+  librarian_id serial      [pk]
+  last_name    varchar(50) [not null]
+  first_name   varchar(50) [not null]
+  middle_name  varchar(50)
+  position     varchar(50) [not null, note: 'бібліотекар / старший бібліотекар / завідувач']
+  login        varchar(30) [not null, unique]
+  hired_at     date        [not null, default: `current_date`]
+  is_active    boolean     [not null, default: true]
+}
+
+Table loans {
+  loan_id      serial       [pk]
+  book_id      int          [not null, ref: > books.book_id]
+  reader_id    int          [not null, ref: > readers.reader_id]
+  librarian_id int          [not null, ref: > librarians.librarian_id]
+  issued_at    date         [not null, default: `current_date`]
+  due_date     date         [not null, note: 'CHECK due_date > issued_at']
+  returned_at  date         [note: 'NULL — книга ще у читача; CHECK returned_at >= issued_at']
+  fine_amount  numeric(8,2) [not null, default: 0, note: 'Нараховує тригер при поверненні']
+  fine_paid    boolean      [not null, default: false]
+
+  indexes {
+    (book_id, reader_id) [unique, note: 'частковий: WHERE returned_at IS NULL']
+  }
+}

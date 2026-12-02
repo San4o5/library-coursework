@@ -1,0 +1,66 @@
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=140.41..140.44 rows=11 width=54) (actual time=0.137..0.138 rows=10 loops=1)
+   Sort Key: l.issued_at DESC
+   Sort Method: quicksort  Memory: 25kB
+   ->  Nested Loop  (cost=4.93..140.22 rows=11 width=54) (actual time=0.032..0.122 rows=10 loops=1)
+         ->  Bitmap Heap Scan on loans l  (cost=4.51..47.41 rows=11 width=16) (actual time=0.019..0.045 rows=10 loops=1)
+               Recheck Cond: (reader_id = 4242)
+               Heap Blocks: exact=10
+               ->  Bitmap Index Scan on idx_loans_reader  (cost=0.00..4.51 rows=11 width=0) (actual time=0.012..0.013 rows=10 loops=1)
+                     Index Cond: (reader_id = 4242)
+         ->  Index Scan using bok_pk on books b  (cost=0.42..8.44 rows=1 width=46) (actual time=0.007..0.007 rows=1 loops=10)
+               Index Cond: (book_id = l.book_id)
+ Planning Time: 0.553 ms
+ Execution Time: 0.179 ms
+(13 rows)
+
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=28.08..28.09 rows=1 width=40) (actual time=0.037..0.038 rows=1 loops=1)
+   ->  Bitmap Heap Scan on loans  (cost=4.47..28.05 rows=6 width=3) (actual time=0.013..0.032 rows=6 loops=1)
+         Recheck Cond: (book_id = 77777)
+         Heap Blocks: exact=6
+         ->  Bitmap Index Scan on idx_loans_book  (cost=0.00..4.47 rows=6 width=0) (actual time=0.007..0.007 rows=6 loops=1)
+               Index Cond: (book_id = 77777)
+ Planning Time: 0.087 ms
+ Execution Time: 0.049 ms
+(8 rows)
+
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..80.53 rows=50 width=12) (actual time=0.011..0.047 rows=50 loops=1)
+   ->  Index Scan using idx_loans_overdue on loans  (cost=0.29..31557.83 rows=19664 width=12) (actual time=0.010..0.044 rows=50 loops=1)
+         Index Cond: (due_date < CURRENT_DATE)
+ Planning Time: 0.048 ms
+ Execution Time: 0.052 ms
+(5 rows)
+
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on books  (cost=56.00..131.91 rows=20 width=46) (actual time=0.023..0.023 rows=1 loops=1)
+   Recheck Cond: ((title)::text ~~* '%кобзар%'::text)
+   Heap Blocks: exact=1
+   ->  Bitmap Index Scan on idx_books_title_trgm  (cost=0.00..56.00 rows=20 width=0) (actual time=0.015..0.016 rows=1 loops=1)
+         Index Cond: ((title)::text ~~* '%кобзар%'::text)
+ Planning Time: 0.307 ms
+ Execution Time: 0.044 ms
+(7 rows)
+
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=5.10..66.86 rows=12 width=42) (actual time=0.037..0.129 rows=10 loops=1)
+   ->  Nested Loop  (cost=4.68..60.77 rows=12 width=4) (actual time=0.026..0.058 rows=10 loops=1)
+         ->  Index Scan using idx_authors_name on authors a  (cost=0.29..8.30 rows=1 width=4) (actual time=0.012..0.013 rows=1 loops=1)
+               Index Cond: ((last_name)::text = 'Автор_4242'::text)
+         ->  Bitmap Heap Scan on book_authors ba  (cost=4.40..52.33 rows=13 width=8) (actual time=0.013..0.043 rows=10 loops=1)
+               Recheck Cond: (a.author_id = author_id)
+               Heap Blocks: exact=10
+               ->  Bitmap Index Scan on idx_book_authors_author  (cost=0.00..4.39 rows=13 width=0) (actual time=0.007..0.007 rows=10 loops=1)
+                     Index Cond: (author_id = a.author_id)
+   ->  Index Scan using bok_pk on books b  (cost=0.42..0.51 rows=1 width=46) (actual time=0.007..0.007 rows=1 loops=10)
+         Index Cond: (book_id = ba.book_id)
+ Planning Time: 0.283 ms
+ Execution Time: 0.142 ms
+(13 rows)
+

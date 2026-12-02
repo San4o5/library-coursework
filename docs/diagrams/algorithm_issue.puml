@@ -1,0 +1,26 @@
+@startuml algorithm_issue
+' Рисунок 4.1 Алгоритм процедури видачі книги issue_book
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+
+start
+:CALL issue_book(читач, книга, бібліотекар, термін);
+:Блокування рядка читача (SELECT ... FOR UPDATE);
+if (Термін від 1 до 60 днів, читач існує і не заблокований,\nна руках менше 5 книг, бібліотекар активний?) then (так)
+  :Блокування рядка книги (SELECT ... FOR UPDATE);
+  if (Є вільний примірник і читач\nне має цієї книги на руках?) then (так)
+    :INSERT INTO loans;
+    :Тригер trg_loans_fine встановлює термін повернення;
+    :Тригер trg_loans_copies зменшує available_copies;
+    :COMMIT, повернення номера видачі;
+  else (ні)
+    :RAISE EXCEPTION, ROLLBACK;
+  endif
+else (ні)
+  :RAISE EXCEPTION, ROLLBACK;
+endif
+stop
+@enduml

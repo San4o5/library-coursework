@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17
+    container_name: library_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: library
+      POSTGRES_INITDB_ARGS: "--locale-provider=icu --icu-locale=uk-UA"
+      TZ: Europe/Kyiv
+      PGTZ: Europe/Kyiv
+    ports:
+      - "5440:5432"
+    volumes:
+      - library_data:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d library"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./app
+    container_name: library_api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Library: "Host=db;Port=5432;Database=library;Username=library_app;Password=app_pass"
+      TZ: Europe/Kyiv
+    ports:
+      - "5080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  library_data:

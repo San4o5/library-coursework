@@ -1,0 +1,158 @@
+' Схеми курсової: кожну копіювати від @startuml до @enduml на planttext.com або plantuml.com, PNG зберегти в screenshots/ під назвою з коментаря
+
+' 1. context_model.png — Рисунок 2.1 Контекстна модель інформаційної системи «Бібліотека»
+@startuml context_model
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+
+actor "Читач" as reader
+actor "Бібліотекар" as librarian
+actor "Адміністратор" as admin
+actor "Гість" as guest
+
+usecase "Інформаційна система\n«Бібліотека»" as system
+database "База даних\nPostgreSQL" as db
+
+reader --> system : запит книги,\nповернення книги
+librarian --> system : реєстрація читачів,\nвидача та повернення,\nоплата штрафу
+admin --> system : ведення каталогу,\nкерування доступом,\nрезервне копіювання
+guest --> system : пошук у каталозі
+system --> db : SQL-запити,\nвиклик процедур
+db --> system : каталог, видачі,\nзвіти, помилки правил
+@enduml
+
+' 2. er_conceptual.png — Рисунок 3.1 Концептуальна ER-модель предметної області «Бібліотека»
+@startuml er_conceptual
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+hide methods
+
+entity "ЖАНР" as genre {
+  * назва
+  --
+  опис
+}
+entity "АВТОР" as author {
+  * прізвище, ім’я
+  --
+  по батькові
+  рік народження
+  країна
+}
+entity "КНИГА" as book {
+  * ISBN
+  --
+  назва
+  видавництво, рік видання
+  кількість сторінок
+  загальна кількість примірників
+  доступні примірники
+}
+entity "КНИГА_АВТОР" as book_author {
+  * книга
+  * автор
+}
+entity "ЧИТАЧ" as reader {
+  * номер читацького квитка
+  --
+  ПІБ, дата народження
+  телефон, e-mail, адреса
+  дата реєстрації
+  ознака блокування
+}
+entity "БІБЛІОТЕКАР" as librarian {
+  * логін
+  --
+  ПІБ, посада
+  дата прийняття
+  ознака активності
+}
+entity "ВИДАЧА" as loan {
+  * номер видачі
+  --
+  дата видачі
+  термін повернення
+  дата повернення
+  штраф, ознака сплати
+}
+
+genre ||--o{ book : класифікує
+book ||--|{ book_author : має авторів
+author ||--o{ book_author : пише
+book ||--o{ loan : видається
+reader ||--o{ loan : отримує
+librarian ||--o{ loan : оформлює
+@enduml
+
+' 3. algorithm_issue.png — Рисунок 4.1 Алгоритм процедури видачі книги issue_book
+@startuml algorithm_issue
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+
+start
+:CALL issue_book(читач, книга, бібліотекар, термін);
+:Блокування рядка читача (SELECT ... FOR UPDATE);
+if (Термін від 1 до 60 днів, читач існує і не заблокований,\nна руках менше 5 книг, бібліотекар активний?) then (так)
+  :Блокування рядка книги (SELECT ... FOR UPDATE);
+  if (Є вільний примірник і читач\nне має цієї книги на руках?) then (так)
+    :INSERT INTO loans;
+    :Тригер trg_loans_fine встановлює термін повернення;
+    :Тригер trg_loans_copies зменшує available_copies;
+    :COMMIT, повернення номера видачі;
+  else (ні)
+    :RAISE EXCEPTION, ROLLBACK;
+  endif
+else (ні)
+  :RAISE EXCEPTION, ROLLBACK;
+endif
+stop
+@enduml
+
+' 4. architecture.png — Рисунок 4.3 Архітектура інформаційної системи та контейнерів
+@startuml architecture
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+
+actor "Користувач" as user
+node "Браузер" as browser {
+  component "Вебінтерфейс\n(HTML, CSS, JavaScript)" as ui
+  component "Swagger UI" as swagger
+}
+node "Docker Compose" as compose {
+  node "Контейнер library_api\n(порт 5080 → 8080)" as api {
+    component "ASP.NET Core Web API\n7 контролерів" as web
+    component "Entity Framework Core\n+ Npgsql" as ef
+  }
+  node "Контейнер library_db\n(порт 5440 → 5432)" as dbc {
+    database "PostgreSQL 17\nбаза library" as pg
+    storage "Том library_data" as vol
+    folder "db/*.sql\n(ініціалізація)" as init
+  }
+}
+component "DataGrip / psql" as tools
+
+user --> browser
+ui --> web : HTTP, JSON
+swagger --> web : HTTP, JSON
+web --> ef
+ef --> pg : TCP, роль library_app
+pg --> vol
+init --> pg : перший запуск
+tools --> pg : localhost:5440
+@enduml

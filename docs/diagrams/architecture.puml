@@ -1,0 +1,36 @@
+@startuml architecture
+' Рисунок 4.3 Архітектура інформаційної системи та контейнерів
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+
+actor "Користувач" as user
+node "Браузер" as browser {
+  component "Вебінтерфейс\n(HTML, CSS, JavaScript)" as ui
+  component "Swagger UI" as swagger
+}
+node "Docker Compose" as compose {
+  node "Контейнер library_api\n(порт 5080 → 8080)" as api {
+    component "ASP.NET Core Web API\n7 контролерів" as web
+    component "Entity Framework Core\n+ Npgsql" as ef
+  }
+  node "Контейнер library_db\n(порт 5440 → 5432)" as dbc {
+    database "PostgreSQL 17\nбаза library" as pg
+    storage "Том library_data" as vol
+    folder "db/*.sql\n(ініціалізація)" as init
+  }
+}
+component "DataGrip / psql" as tools
+
+user --> browser
+ui --> web : HTTP, JSON
+swagger --> web : HTTP, JSON
+web --> ef
+ef --> pg : TCP, роль library_app
+pg --> vol
+init --> pg : перший запуск
+tools --> pg : localhost:5440
+@enduml

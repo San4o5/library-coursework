@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Бібліотека</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header>
+    <h1>Бібліотека</h1>
+    <nav>
+        <button data-tab="catalog" class="active">Каталог</button>
+        <button data-tab="readers">Читачі</button>
+        <button data-tab="loans">Видачі</button>
+        <button data-tab="reports">Звіти</button>
+    </nav>
+    <a class="swagger" href="swagger/">Swagger API</a>
+</header>
+
+<main>
+    <section id="catalog" class="tab active">
+        <div class="toolbar">
+            <input id="catalog-search" type="search" placeholder="Назва, автор або жанр">
+            <select id="catalog-genre"><option value="">Усі жанри</option></select>
+            <label><input id="catalog-available" type="checkbox"> лише в наявності</label>
+        </div>
+        <table>
+            <thead><tr><th>Назва</th><th>Автори</th><th>Жанр</th><th class="num">Рік</th><th class="num">Доступно</th><th class="fit"></th></tr></thead>
+            <tbody id="catalog-rows"></tbody>
+        </table>
+    </section>
+
+    <section id="readers" class="tab">
+        <div class="toolbar">
+            <input id="readers-search" type="search" placeholder="Прізвище, ім’я або номер квитка">
+            <label><input id="readers-blocked" type="checkbox"> лише заблоковані</label>
+        </div>
+        <table>
+            <thead><tr><th>Квиток</th><th>ПІБ</th><th>Телефон</th><th class="num">Книг на руках</th><th class="num">Борг, грн</th><th class="fit">Статус</th></tr></thead>
+            <tbody id="readers-rows"></tbody>
+        </table>
+        <div id="reader-card" class="card hidden"></div>
+    </section>
+
+    <section id="loans" class="tab">
+        <form id="issue-form" class="card">
+            <h2>Видача книги</h2>
+            <div class="grid">
+                <label>Читач <select id="issue-reader" required></select></label>
+                <label>Книга <select id="issue-book" required></select></label>
+                <label>Бібліотекар <select id="issue-librarian" required></select></label>
+                <label>Термін, днів <input id="issue-days" type="number" min="1" max="60" value="14" required></label>
+            </div>
+            <button type="submit">Видати</button>
+            <p id="issue-message" class="message"></p>
+        </form>
+        <h2>Книги на руках</h2>
+        <table>
+            <thead><tr><th>№</th><th>Квиток</th><th>Читач</th><th>Книга</th><th>Видано</th><th>Повернути до</th><th class="num">Прострочено, днів</th><th class="num">Штраф, грн</th><th class="fit"></th></tr></thead>
+            <tbody id="active-rows"></tbody>
+        </table>
+        <h2>Несплачені штрафи</h2>
+        <table>
+            <thead><tr><th>№</th><th>Квиток</th><th>Читач</th><th>Книга</th><th>Повернено</th><th class="num">Штраф, грн</th><th class="fit"></th></tr></thead>
+            <tbody id="fines-rows"></tbody>
+        </table>
+    </section>
+
+    <section id="reports" class="tab">
+        <div class="reports">
+            <div class="card"><h2>Найпопулярніші книги</h2><table><thead><tr><th>Книга</th><th class="num">Видач</th></tr></thead><tbody id="report-popular"></tbody></table></div>
+            <div class="card"><h2>Популярність жанрів</h2><table><thead><tr><th>Жанр</th><th class="num">Книг</th><th class="num">Видач</th></tr></thead><tbody id="report-genres"></tbody></table></div>
+            <div class="card"><h2>Боржники</h2><table><thead><tr><th>Квиток</th><th>Читач</th><th class="num">На руках</th><th class="num">Борг, грн</th></tr></thead><tbody id="report-debtors"></tbody></table></div>
+            <div class="card"><h2>Навантаження бібліотекарів за 90 днів</h2><table><thead><tr><th>Бібліотекар</th><th>Посада</th><th class="num">Видач</th></tr></thead><tbody id="report-librarians"></tbody></table></div>
+        </div>
+    </section>
+</main>
+
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+       index_name        |  table_name  |  size   | idx_scan 
+-------------------------+--------------+---------+----------
+ idx_authors_name        | authors      | 984 kB  |        2
+ idx_book_authors_author | book_authors | 2152 kB |        6
+ idx_books_genre         | books        | 1376 kB |        0
+ idx_books_title_trgm    | books        | 12 MB   |        2
+ idx_loans_book          | loans        | 11 MB   |        6
+ idx_loans_librarian     | loans        | 6936 kB |        0
+ idx_loans_overdue       | loans        | 160 kB  |        2
+ idx_loans_reader        | loans        | 9224 kB |        2
+ lon_active_unq          | loans        | 456 kB  |        2
+ idx_readers_name        | readers      | 4872 kB |        0
+(10 rows)
+

@@ -1,0 +1,67 @@
+@startuml er_conceptual
+' Рисунок 3.1 Концептуальна ER-модель предметної області «Бібліотека»
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+hide methods
+
+entity "ЖАНР" as genre {
+  * назва
+  --
+  опис
+}
+entity "АВТОР" as author {
+  * прізвище, ім’я
+  --
+  по батькові
+  рік народження
+  країна
+}
+entity "КНИГА" as book {
+  * ISBN
+  --
+  назва
+  видавництво, рік видання
+  кількість сторінок
+  загальна кількість примірників
+  доступні примірники
+}
+entity "КНИГА_АВТОР" as book_author {
+  * книга
+  * автор
+}
+entity "ЧИТАЧ" as reader {
+  * номер читацького квитка
+  --
+  ПІБ, дата народження
+  телефон, e-mail, адреса
+  дата реєстрації
+  ознака блокування
+}
+entity "БІБЛІОТЕКАР" as librarian {
+  * логін
+  --
+  ПІБ, посада
+  дата прийняття
+  ознака активності
+}
+entity "ВИДАЧА" as loan {
+  * номер видачі
+  --
+  дата видачі
+  термін повернення
+  дата повернення
+  штраф, ознака сплати
+}
+
+genre ||--o{ book : класифікує
+book ||--|{ book_author : має авторів
+author ||--o{ book_author : пише
+book ||--o{ loan : видається
+reader ||--o{ loan : отримує
+librarian ||--o{ loan : оформлює
+@enduml

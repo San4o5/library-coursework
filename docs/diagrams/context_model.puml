@@ -1,0 +1,24 @@
+@startuml context_model
+' Рисунок 2.1 Контекстна модель інформаційної системи «Бібліотека»
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+
+actor "Читач" as reader
+actor "Бібліотекар" as librarian
+actor "Адміністратор" as admin
+actor "Гість" as guest
+
+usecase "Інформаційна система\n«Бібліотека»" as system
+database "База даних\nPostgreSQL" as db
+
+reader --> system : запит книги,\nповернення книги
+librarian --> system : реєстрація читачів,\nвидача та повернення,\nоплата штрафу
+admin --> system : ведення каталогу,\nкерування доступом,\nрезервне копіювання
+guest --> system : пошук у каталозі
+system --> db : SQL-запити,\nвиклик процедур
+db --> system : каталог, видачі,\nзвіти, помилки правил
+@enduml
